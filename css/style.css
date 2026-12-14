@@ -1,0 +1,447 @@
+/* ==========================================================================
+   Letterpress business card portfolio
+   Sizes inside the card use cqw (1% of the card's width), so the whole card
+   scales as one piece, like a photo of a real card.
+   ========================================================================== */
+
+:root {
+  --ink: #2a2724;
+  --ink-soft: #57504a;
+  --paper: #f3efe6;
+  --wood: #2a1a10;
+
+  /* Pressed-in text: light catches the lower wall of each letter. */
+  --deboss: 0 1px 0 rgba(255, 255, 255, 0.9), 0 -0.5px 0 rgba(70, 50, 30, 0.22);
+
+  --flip-time: 0.9s;
+  --flip-ease: cubic-bezier(0.45, 0.05, 0.2, 1);
+
+  /* Fine paper grain (tiny dark specks) */
+  --paper-grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32  0 0 0 0 0.28  0 0 0 0 0.22  0.38 0 0 0 -0.11'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+  /* Soft cotton mottling */
+  --paper-mottle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.03' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0 0.32  0.22 0 0 0 -0.07'/></filter><rect width='500' height='500' filter='url(%23m)'/></svg>");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--ink);
+  font-family: "EB Garamond", Garamond, "Times New Roman", serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+
+  /* Dark wood desk: lamp glow, vignette, plank seams, light grain, dark grain, base tone */
+  background-color: var(--wood);
+  background-image:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255, 196, 140, 0.13), transparent 70%),
+    radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.6) 100%),
+    repeating-linear-gradient(180deg, transparent 0 258px, rgba(0, 0, 0, 0.4) 258px 260px, rgba(255, 220, 180, 0.05) 260px 261px),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.0035 0.09' numOctaves='5' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.6  0 0 0 0 0.38  0 0 0 0 0.2  1.1 0 0 0 -0.38'/></filter><rect width='900' height='900' filter='url(%23g)'/></svg>"),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='d'><feTurbulence type='fractalNoise' baseFrequency='0.002 0.05' numOctaves='4' seed='19' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.06  0 0 0 0 0.03  0 0 0 0 0.01  -1.3 0 0 0 0.72'/></filter><rect width='900' height='900' filter='url(%23d)'/></svg>"),
+    linear-gradient(180deg, #3b2617, #22150c);
+  /* Stretch the grain across the full width so it never shows a vertical seam */
+  background-size: auto, auto, auto, 100% 900px, 100% 900px, auto;
+}
+
+/* ---------- Layout ---------- */
+
+.desk {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2.4rem;
+  padding: 2rem 1rem 2.5rem;
+}
+
+.scene {
+  position: relative;
+  container-type: inline-size;
+  width: min(92vw, 780px, calc((100vh - 8rem) * 1.75));
+  width: min(92vw, 780px, calc((100svh - 8rem) * 1.75));
+  aspect-ratio: 1.75 / 1;
+  perspective: 2200px;
+}
+
+/* ---------- Paper (shared by card faces and the stack) ---------- */
+
+.face,
+.sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.5), transparent 75%),
+    var(--paper-grain),
+    var(--paper-mottle);
+}
+
+.sheet {
+  background-color: #e9e3d6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.sheet-1 { transform: translate(0.25cqw, 0.8cqw) rotate(0.25deg); }
+.sheet-2 { transform: translate(-0.3cqw, 1.55cqw) rotate(-0.35deg); background-color: #e4ddcf; }
+.sheet-3 {
+  transform: translate(0.45cqw, 2.3cqw) rotate(0.45deg);
+  background-color: #ddd6c7;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 50px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- The flip ---------- */
+
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--flip-time) var(--flip-ease);
+}
+
+.card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card.no-anim,
+.card.no-anim * {
+  transition: none !important;
+}
+
+.face {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 0 3cqw rgba(120, 95, 60, 0.07),
+    0 1px 1px rgba(0, 0, 0, 0.3),
+    0 12px 28px -8px rgba(0, 0, 0, 0.55);
+
+  color: var(--ink);
+  text-shadow: var(--deboss);
+  font-variant-caps: small-caps;
+  font-variant-numeric: oldstyle-nums;
+  letter-spacing: 0.035em;
+  line-height: 1.15;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.face p,
+.face h1,
+.face h2,
+.face h3 {
+  margin: 0;
+  font-weight: 400;
+}
+
+.face a {
+  color: inherit;
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+.face a:hover {
+  text-decoration-line: underline;
+  text-decoration-color: rgba(42, 39, 36, 0.45);
+}
+
+.face a:focus-visible {
+  outline: 1px solid rgba(42, 39, 36, 0.6);
+  outline-offset: 0.25em;
+  border-radius: 2px;
+}
+
+/* ---------- Front ---------- */
+
+.front {
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "loc   aff"
+    "ident ident"
+    "links links";
+  padding: 6cqw 6.5cqw 5.2cqw;
+}
+
+.loc {
+  grid-area: loc;
+  font-size: 2.9cqw;
+  padding-top: 0.3cqw;
+}
+
+.aff {
+  grid-area: aff;
+  justify-self: end;
+  text-align: center;
+}
+
+.aff-main {
+  font-size: 2.7cqw;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.aff-sub {
+  font-size: 2.15cqw;
+  margin-top: 0.4cqw;
+}
+
+.ident {
+  grid-area: ident;
+  align-self: center;
+  text-align: center;
+  padding-bottom: 1.5cqw;
+}
+
+.name {
+  font-size: 4.3cqw;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.title {
+  font-size: 3.5cqw;
+  margin-top: 0.6cqw;
+}
+
+.links {
+  grid-area: links;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 3.4cqw;
+  font-size: 2.9cqw;
+}
+
+/* ---------- Back ---------- */
+
+.back {
+  display: flex;
+  flex-direction: column;
+  padding: 4.2cqw 6cqw 2.6cqw;
+}
+
+.back-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 1.6cqw;
+  border-bottom: 1px solid rgba(42, 39, 36, 0.28);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.back-head h2 {
+  font-size: 3.3cqw;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.back-head h2:focus {
+  outline: none;
+}
+
+.head-links {
+  display: flex;
+  gap: 2.4cqw;
+}
+
+.head-links a {
+  font-size: max(13px, 2.4cqw);
+  padding: 0.5em 0 0.5em 0.5em;
+  margin: -0.5em 0;
+}
+
+.projects {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  /* bottom padding = fade height, so nothing is faded once you reach the end */
+  padding: 0.4cqw 0 1.4em;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(42, 39, 36, 0.3) transparent;
+  /* Fade the last line out so it's clear the list scrolls */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent);
+}
+
+.project {
+  padding: 0.95cqw 0;
+  border-bottom: 1px dotted rgba(42, 39, 36, 0.3);
+}
+
+.project:last-child {
+  border-bottom: 0;
+}
+
+.project-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 2cqw;
+}
+
+.project h3 {
+  font-size: max(15px, 2.8cqw);
+  font-weight: 500;
+}
+
+.meta {
+  font-size: max(12px, 2cqw);
+  color: var(--ink-soft);
+}
+
+.project p {
+  margin-top: 0.15cqw;
+  font-size: max(13px, 2.15cqw);
+  font-style: italic;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+
+.back-foot {
+  display: none; /* wide cards show GitHub in the header instead */
+  padding-top: 0.8cqw;
+  text-align: center;
+  font-size: max(11px, 2cqw);
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Hint under the card ---------- */
+
+.hint {
+  margin: 0;
+  color: rgba(235, 212, 185, 0.5);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.16em;
+  font-size: 1rem;
+  transition: opacity 0.4s ease;
+}
+
+body.show-back .hint {
+  opacity: 0;
+}
+
+.hint .mouse { display: none; }
+
+@media (hover: hover) {
+  .hint .touch { display: none; }
+  .hint .mouse { display: inline; }
+}
+
+/* ---------- Phones held upright: the card stands up too ---------- */
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .scene {
+    width: min(86vw, 420px, calc((100vh - 7rem) / 1.75));
+    width: min(86vw, 420px, calc((100svh - 7rem) / 1.75));
+    aspect-ratio: 2 / 3.5;
+  }
+
+  .sheet-1 { transform: translate(0.4cqw, 1.2cqw) rotate(0.3deg); }
+  .sheet-2 { transform: translate(-0.5cqw, 2.3cqw) rotate(-0.4deg); }
+  .sheet-3 { transform: translate(0.7cqw, 3.4cqw) rotate(0.5deg); }
+
+  .front {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas:
+      "aff"
+      "ident"
+      "loc"
+      "links";
+    text-align: center;
+    padding: 11cqw 8cqw 9cqw;
+  }
+
+  .aff { justify-self: center; }
+  .aff-main { font-size: 5.3cqw; }
+  .aff-sub { font-size: 4.2cqw; margin-top: 1cqw; }
+
+  .name { font-size: 9cqw; }
+  .title { font-size: 6.2cqw; margin-top: 1.2cqw; }
+
+  .loc {
+    font-size: 4.6cqw;
+    padding: 0 0 4cqw;
+  }
+
+  .links {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    font-size: 6cqw;
+  }
+
+  .links a {
+    padding: 1.4cqw 4cqw;
+  }
+
+  .sep { display: none; }
+
+  .back { padding: 9cqw 7.5cqw 6cqw; }
+  .back-head { padding-bottom: 3cqw; }
+  .back-head h2 { font-size: 6.4cqw; }
+  .head-links a { font-size: 5cqw; }
+  .head-gh { display: none; }
+  .projects { padding: 1cqw 0 2em; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 2em), transparent); }
+  .project { padding: 3.6cqw 0; }
+  .project h3 { font-size: 5.8cqw; }
+  .meta { font-size: 4.1cqw; }
+  .project p { font-size: 4.5cqw; margin-top: 1cqw; }
+  .back-foot { display: block; font-size: 4cqw; }
+}
+
+/* ---------- Reduced motion: fade instead of spin ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card.is-flipped {
+    transform: none;
+    transition: none;
+  }
+
+  .back {
+    transform: none;
+  }
+
+  .face {
+    transition: opacity 0.35s ease, visibility 0.35s;
+  }
+
+  .back,
+  .card.is-flipped .front {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .card.is-flipped .back {
+    opacity: 1;
+    visibility: visible;
+  }
+}

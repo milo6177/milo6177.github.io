@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mikhail Roque · Computer Science</title>
+  <meta name="description" content="Mikhail Roque, computer science student at The University of Texas at Austin.">
+  <meta name="theme-color" content="#24170e">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <main class="desk">
+    <div class="scene">
+      <!-- The cards underneath, peeking out like a stack -->
+      <div class="sheet sheet-3" aria-hidden="true"></div>
+      <div class="sheet sheet-2" aria-hidden="true"></div>
+      <div class="sheet sheet-1" aria-hidden="true"></div>
+
+      <div class="card" id="card">
+
+        <!-- ============ FRONT ============ -->
+        <section class="face front" id="front" aria-label="Business card">
+          <p class="loc">Austin, Texas</p>
+
+          <div class="aff">
+            <p class="aff-main">The University of Texas at Austin</p>
+            <p class="aff-sub">Department of Computer Science</p>
+          </div>
+
+          <div class="ident">
+            <h1 class="name">Mikhail Roque</h1>
+            <p class="title">Computer Science Student</p>
+          </div>
+
+          <nav class="links" aria-label="Links">
+            <a href="#projects" id="projects-link" data-flip>Projects</a>
+            <span class="sep" aria-hidden="true">·</span>
+            <a href="https://github.com/milo6177" target="_blank" rel="noopener">GitHub</a>
+            <span class="sep" aria-hidden="true">·</span>
+            <a href="assets/resume.pdf" target="_blank" rel="noopener">Resume</a>
+            <span class="sep" aria-hidden="true">·</span>
+            <a href="mailto:lopezmikhail617@gmail.com">Email</a>
+          </nav>
+        </section>
+
+        <!-- ============ BACK ============ -->
+        <section class="face back" id="back" aria-labelledby="projects-heading" inert>
+          <header class="back-head">
+            <h2 id="projects-heading" tabindex="-1">Selected Projects</h2>
+            <span class="head-links">
+              <a href="https://github.com/milo6177" class="head-gh" target="_blank" rel="noopener">GitHub</a>
+              <a href="#" class="return" data-return>‹ Return</a>
+            </span>
+          </header>
+
+          <!-- One <li> per project. To link a title to its repo, wrap it:
+               <h3><a href="https://github.com/milo6177/REPO" target="_blank" rel="noopener">Name</a></h3> -->
+          <ol class="projects">
+            <li class="project">
+              <div class="project-line">
+                <h3>Guitar Hero</h3>
+                <span class="meta">Java</span>
+              </div>
+              <p>Real-time guitar synthesis with Karplus-Strong, on a ring buffer built from scratch.</p>
+            </li>
+            <li class="project">
+              <div class="project-line">
+                <h3>Critters</h3>
+                <span class="meta">Java</span>
+              </div>
+              <p>OOP animals in a 2D AI simulation; my Longhorn survived every easy and medium level.</p>
+            </li>
+            <li class="project">
+              <div class="project-line">
+                <h3>Connect Four</h3>
+                <span class="meta">Java</span>
+              </div>
+              <p>Two-player game with one generalized win check across all eight directions.</p>
+            </li>
+            <li class="project">
+              <div class="project-line">
+                <h3>Competitive Study App</h3>
+                <span class="meta">HTML · CSS · JavaScript</span>
+              </div>
+              <p>In development: a web app for collaborative study sessions.</p>
+            </li>
+            <li class="project">
+              <div class="project-line">
+                <h3>Custom PC Build</h3>
+                <span class="meta">Hardware</span>
+              </div>
+              <p>Picked parts on a budget, assembled it, and handled BIOS, drivers and OS setup.</p>
+            </li>
+          </ol>
+
+          <p class="back-foot"><a href="https://github.com/milo6177" target="_blank" rel="noopener">More on GitHub</a></p>
+        </section>
+
+      </div>
+    </div>
+
+    <p class="hint" aria-hidden="true"><span class="touch">Tap</span><span class="mouse">Click</span> the card to turn it over</p>
+  </main>
+</body>
+</html>
